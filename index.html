@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Maktab testlari | Login tizimi</title>
+    <!-- Tailwind + Font Awesome 6 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: #0a0f1e;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* ========== CHIROQ ANIMATSIYALARI ========== */
+        .chiroqlar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Asosiy chiroq */
+        .lamp {
+            position: absolute;
+            width: 100px;
+            height: 150px;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+        
+        .lamp-chain {
+            width: 4px;
+            height: 70px;
+            background: linear-gradient(#94a3b8, #475569);
+            margin: 0 auto;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+        
+        .lamp-head {
+            width: 70px;
+            height: 70px;
+            background: #1e293b;
+            border-radius: 50% 50% 40% 40%;
+            margin: -5px auto 0;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.8), inset 0 -5px 10px rgba(0,0,0,0.5), inset 0 5px 15px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .lamp-bulb {
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at 30% 30%, #fef9c3, #fbbf24);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -15px;
+            left: 12px;
+            box-shadow: 0 0 50px #fbbf24, 0 0 100px #f59e0b;
+            animation: lampPulse 2.5s infinite alternate ease-in-out;
+        }
+        
+        .lamp-light {
+            position: absolute;
+            top: 90px;
+            left: -100px;
+            width: 300px;
+            height: 600px;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.4) 0%, rgba(251, 191, 36, 0.1) 40%, transparent 90%);
+            filter: blur(50px);
+            clip-path: polygon(50% 0, 0% 100%, 100% 100%);
+            animation: lightWave 8s infinite alternate ease-in-out;
+            transform-origin: top center;
+        }
+        
+        /* Yon chiroqlar */
+        .side-lamp-left, .side-lamp-right {
+            position: absolute;
+            top: 40px;
+            width: 60px;
+            height: 120px;
+        }
+        
+        .side-lamp-left {
+            left: 15%;
+        }
+        
+        .side-lamp-right {
+            right: 15%;
+        }
+        
+        .side-chain {
+            width: 3px;
+            height: 50px;
+            background: linear-gradient(#94a3b8, #334155);
+            margin: 0 auto;
+        }
+        
+        .side-head {
+            width: 45px;
+            height: 45px;
+            background: #1e293b;
+            border-radius: 40% 40% 50% 50%;
+            margin: -3px auto 0;
+            box-shadow: inset 0 -3px 8px black;
+        }
+        
+        .side-bulb {
+            width: 28px;
+            height: 28px;
+            background: radial-gradient(circle at 30% 30%, #bae6fd, #38bdf8);
+            border-radius: 50%;
+            margin: -5px auto 0;
+            box-shadow: 0 0 30px #38bdf8, 0 0 60px #0ea5e9;
+            animation: sidePulse 3s infinite alternate;
+        }
+        
+        .side-light {
+            width: 180px;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.3) 0%, transparent 80%);
+            filter: blur(40px);
+            clip-path: polygon(50% 0, 0% 100%, 100% 100%);
+            margin-top: -20px;
+            margin-left: -70px;
+            animation: sideWave 10s infinite alternate;
+        }
+        
+        @keyframes lampPulse {
+            0% { box-shadow: 0 0 40px #fbbf24, 0 0 80px #f59e0b; opacity: 0.9; }
+            100% { box-shadow: 0 0 80px #fbbf24, 0 0 150px #f59e0b, 0 0 200px #f97316; opacity: 1; }
+        }
+        
+        @keyframes sidePulse {
+            0% { box-shadow: 0 0 20px #38bdf8, 0 0 40px #0ea5e9; }
+            100% { box-shadow: 0 0 50px #38bdf8, 0 0 90px #0ea5e9, 0 0 120px #0284c7; }
+        }
+        
+        @keyframes lightWave {
+            0% { transform: rotate(-5deg) scaleY(0.9); opacity: 0.7; }
+            100% { transform: rotate(5deg) scaleY(1.2); opacity: 1; }
+        }
+        
+        @keyframes sideWave {
+            0% { transform: rotate(-8deg) scaleY(0.8); opacity: 0.5; }
+            100% { transform: rotate(8deg) scaleY(1.1); opacity: 0.9; }
+        }
+        
+        /* ========== GLASS EFFECTS ========== */
+        .glass-panel {
+            background: rgba(15, 25, 40, 0.35);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: rgba(20, 30, 45, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 2rem;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
+            box-shadow: 0 15px 35px -15px black;
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 25px 50px -15px #0284c7, 0 0 0 1px rgba(56, 189, 248, 0.3);
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        /* Auth panel */
+        .auth-panel {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 3rem;
+            box-shadow: 0 40px 70px -20px black, 0 0 0 1px rgba(255, 215, 0, 0.2);
+            animation: panelGlow 4s infinite alternate;
+        }
+        
+        @keyframes panelGlow {
+            0% { box-shadow: 0 40px 70px -20px black, 0 0 0 1px rgba(255, 215, 0, 0.2); }
+            100% { box-shadow: 0 40px 80px -15px #fbbf24, 0 0 0 2px rgba(251, 191, 36, 0.3); }
+        }
+        
+        /* Level cards */
+        .level-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -20px #0f172a, inset 0 1px 4px white;
+            transition: all 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        
+        .level-card:hover {
+            transform: scale(1.03) translateY(-12px);
+            box-shadow: 0 35px 50px -15px #0b1622, inset 0 1px 8px white;
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Option buttons */
+        .option-btn {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.8rem;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option-btn:hover::before {
+            left: 100%;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: translateX(6px);
+        }
+        
+        /* Navbar */
+        .nav-glass {
+            background: rgba(10, 18, 30, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            z-index: 100;
+        }
+        
+        /* Reyting animatsiyalari */
+        .rating-item {
+            animation: slideIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Mobile */
+        @media (max-width: 640px) {
+            .glass-panel { padding: 1.5rem !important; border-radius: 1.8rem; }
+            .option-btn { padding: 1rem 1.2rem; font-size: 1rem; }
+            .lamp { transform: translateX(-50%) scale(0.7); }
+            .side-lamp-left, .side-lamp-right { transform: scale(0.6); }
+        }
+        
+        /* Toggle between login and register */
+        .auth-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(255,255,255,0.05);
+            padding: 0.5rem;
+            border-radius: 3rem;
+        }
+        
+        .auth-toggle button {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .auth-toggle button.active {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+            box-shadow: 0 0 20px #f59e0b;
+        }
+    </style>
+</head>
+<body class="text-white antialiased overflow-x-hidden">
+    
+    <!-- ========== CHIROQLAR ========== -->
+    <div class="chiroqlar">
+        <!-- Asosiy markaziy chiroq -->
+        <div class="lamp">
+            <div class="lamp-chain"></div>
+            <div class="lamp-head">
+                <div class="lamp-bulb"></div>
+            </div>
+            <div class="lamp-light"></div>
+        </div>
+        
+        <!-- Chap yon chiroq -->
+        <div class="side-lamp-left">
+            <div class="side-chain"></div>
+            <div class="side-head"></div>
+            <div class="side-bulb"></div>
+            <div class="side-light"></div>
+        </div>
+        
+        <!-- O'ng yon chiroq -->
+        <div class="side-lamp-right">
+            <div class="side-chain"></div>
+            <div class="side-head"></div>
+            <div class="side-bulb"></div>
+            <div class="side-light"></div>
+        </div>
+    </div>
+    
+    <!-- Navbar -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 py-4 flex items-center justify-between">
+        <div onclick="showDashboard()" class="flex items-center gap-2 sm:gap-3 cursor-pointer group">
+            <i class="fa-solid fa-gem text-3xl sm:text-4xl text-amber-300 group-hover:scale-110 transition drop-shadow-[0_0_15px_#fbbf24]"></i>
+            <span class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-amber-200 to-sky-200 bg-clip-text text-transparent">TESTPORTAL</span>
+        </div>
+        
+        <div class="hidden md:flex items-center gap-8 text-white/80">
+            <a onclick="showDashboard()" class="cursor-pointer hover:text-amber-300 transition flex items-center gap-2"><i class="fa-regular fa-compass"></i> Fanlar</a>
+            <a onclick="showRating()" class="cursor-pointer hover:text-amber-300 transition flex items-center gap-2"><i class="fa-regular fa-star"></i> Reyting</a>
+        </div>
+        
+        <div id="nav-user-area" class="flex items-center gap-2 sm:gap-4"></div>
+    </nav>
+    
+    <!-- Asosiy kontent -->
+    <div class="pt-28 sm:pt-32 pb-16 px-3 sm:px-6 max-w-7xl mx-auto relative z-20">
+        <div id="main-panel" class="glass-panel p-6 sm:p-10 md:p-14 min-h-[550px]">
+            <div id="content"></div>
+        </div>
+    </div>
+    
+    <script>
+        // ---------- MAʼLUMOTLAR ----------
+        const subjects = [
+            { 
+                id: 1, name: "Matematika", icon: "fa-solid fa-calculator", color: "from-blue-400 to-indigo-500",
+                levels: [
+                    { level:1, name:"Oson", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. 8 + 4 = ?`,
+                        options: ["10", "11", "12", "13"],
+                        correct: 2
+                    }))},
+                    { level:2, name:"O'rta", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. 15 × 3 = ?`,
+                        options: ["40", "45", "50", "55"],
+                        correct: 1
+                    }))},
+                    { level:3, name:"Qiyin", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. x² - 5x + 6 = 0, x = ?`,
+                        options: ["2 va 3", "1 va 4", "3 va 4", "2 va 5"],
+                        correct: 0
+                    }))}
+                ]
+            },
+            { 
+                id: 2, name: "Fizika", icon: "fa-solid fa-atom", color: "from-cyan-400 to-blue-500",
+                levels: [
+                    { level:1, name:"Oson", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. Suv qaynash harorati?`,
+                        options: ["90°C", "100°C", "110°C", "120°C"],
+                        correct: 1
+                    }))},
+                    { level:2, name:"O'rta", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. Nyutonning 2-qonuni?`,
+                        options: ["F = ma", "F = mv", "F = m/a", "F = m+v"],
+                        correct: 0
+                    }))},
+                    { level:3, name:"Qiyin", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. Yorug'lik tezligi?`,
+                        options: ["3×10⁸ m/s", "3×10⁶ m/s", "3×10⁵ m/s", "3×10⁷ m/s"],
+                        correct: 0
+                    }))}
+                ]
+            },
+            { 
+                id: 3, name: "Biologiya", icon: "fa-solid fa-leaf", color: "from-emerald-400 to-teal-500",
+                levels: [
+                    { level:1, name:"Oson", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. Inson suyaklari soni?`,
+                        options: ["200", "206", "210", "220"],
+                        correct: 1
+                    }))},
+                    { level:2, name:"O'rta", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. Fotosintez jarayoni qayerda sodir bo'ladi?`,
+                        options: ["Mitoxondriya", "Xloroplast", "Yadro", "Ribosoma"],
+                        correct: 1
+                    }))},
+                    { level:3, name:"Qiyin", questions: Array(10).fill(0).map((_,i)=>({
+                        q: `${i+1}. DNK qayerda joylashgan?`,
+                        options: ["Sitoplazma", "Yadro", "Mitoxondriya", "Xloroplast"],
+                        correct: 1
+                    }))}
+                ]
+            }
+        ];
+        
+        // Reyting ma'lumotlari
+        let ratings = [
+            { name: "Madina Karimova", class: "11-sinf", score: 98, tests: 24 },
+            { name: "Jasur Aliyev", class: "9-sinf", score: 95, tests: 22 },
+            { name: "Nilufar Abdullayeva", class: "10-sinf", score: 92, tests: 20 },
+            { name: "Aziz Rahimov", class: "8-sinf", score: 88, tests: 19 },
+            { name: "Diyora Ismoilova", class: "7-sinf", score: 85, tests: 18 },
+        ];
+        
+        // State
+        let currentUser = null;
+        let currentSubjectIndex = null;
+        let currentLevelIndex = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswers = [];
+        
+        // Users database (localStorage da saqlanadi)
+        let users = [];
+        
+        // Load users from localStorage
+        function loadUsers() {
+            const saved = localStorage.getItem('testUsers');
+            if (saved) {
+                try {
+                    users = JSON.parse(saved);
+                } catch {
+                    users = [];
+                }
+            } else {
+                // Default users
+                users = [
+                    { login: 'admin', password: 'admin123', name: 'Admin', class: '11-sinf' }
+                ];
+                saveUsers();
+            }
+        }
+        
+        function saveUsers() {
+            localStorage.setItem('testUsers', JSON.stringify(users));
+        }
+        
+        // ---------- NAVBAR ----------
+        function renderNav() {
+            const area = document.getElementById('nav-user-area');
+            if (currentUser) {
+                area.innerHTML = `
+                    <div class="flex items-center gap-2 sm:gap-3 bg-white/10 pl-4 pr-2 sm:pr-4 py-2 rounded-full border border-white/15">
+                        <i class="fa-regular fa-circle-user text-2xl text-amber-300"></i>
+                        <span class="font-medium text-sm sm:text-base max-w-[100px] truncate">${currentUser.name}</span>
+                        <span class="text-xs bg-amber-500/30 px-3 py-1 rounded-full whitespace-nowrap">${currentUser.class}</span>
+                    </div>
+                    <button onclick="logout()" class="flex items-center gap-2 px-3 sm:px-5 py-2 bg-white/5 hover:bg-white/20 rounded-full transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Chiqish</span>
+                    </button>
+                `;
+            } else {
+                area.innerHTML = `
+                    <button onclick="showAuth('login')" class="px-5 sm:px-7 py-2 bg-white/10 hover:bg-white/20 rounded-full transition text-sm sm:text-base">
+                        <i class="fa-regular fa-user mr-2"></i>Kirish
+                    </button>
+                    <button onclick="showAuth('register')" class="px-5 sm:px-7 py-2 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full font-medium shadow-lg text-sm sm:text-base">
+                        Ro'yxat
+                    </button>
+                `;
+            }
+        }
+        
+        // ---------- AUTH (LOGIN/REGISTER) ----------
+        let authMode = 'login'; // 'login' or 'register'
+        
+        function showAuth(mode) {
+            authMode = mode;
+            const content = document.getElementById('content');
+            
+            const loginForm = `
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-user mr-2 text-amber-300"></i>Login</label>
+                        <input id="auth-login" type="text" placeholder="Login kiriting" 
+                               class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-lock mr-2 text-amber-300"></i>Parol</label>
+                        <input id="auth-password" type="password" placeholder="••••••••" 
+                               class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                    </div>
+                    <button onclick="handleLogin()" 
+                            class="w-full mt-6 py-5 bg-gradient-to-r from-amber-500 to-orange-500 text-xl font-semibold rounded-2xl shadow-2xl hover:scale-[1.02] transition">
+                        <i class="fa-regular fa-arrow-right-to-bracket mr-2"></i> Kirish
+                    </button>
+                </div>
+            `;
+            
+            const registerForm = `
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-signature mr-2 text-amber-300"></i>Ism</label>
+                        <input id="reg-name" type="text" placeholder="Ismingiz" 
+                               class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-layer-group mr-2 text-amber-300"></i>Sinf</label>
+                        <select id="reg-class" class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                            ${Array.from({length:11}, (_,i) => `<option value="${i+1}">${i+1}-sinf</option>`)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-user mr-2 text-amber-300"></i>Login</label>
+                        <input id="reg-login" type="text" placeholder="Login tanlang" 
+                               class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-white/80 mb-2 text-lg"><i class="fa-regular fa-lock mr-2 text-amber-300"></i>Parol</label>
+                        <input id="reg-password" type="password" placeholder="••••••••" 
+                               class="w-full bg-white/5 border border-white/20 rounded-2xl px-6 py-4 text-lg focus:outline-none focus:border-amber-400">
+                    </div>
+                    <button onclick="handleRegister()" 
+                            class="w-full mt-6 py-5 bg-gradient-to-r from-emerald-500 to-teal-500 text-xl font-semibold rounded-2xl shadow-2xl hover:scale-[1.02] transition">
+                        <i class="fa-regular fa-user-plus mr-2"></i> Ro'yxatdan o'tish
+                    </button>
+                </div>
+            `;
+            
+            content.innerHTML = `
+                <div class="max-w-md mx-auto py-6 sm:py-10">
+                    <div class="auth-panel p-8 sm:p-10 text-center">
+                        <!-- Animatsion chiroqcha -->
+                        <div class="relative w-32 h-32 mx-auto mb-6">
+                            <div class="absolute inset-0 bg-amber-400 rounded-full blur-3xl animate-pulse"></div>
+                            <div class="relative w-24 h-24 mx-auto mt-4">
+                                <div class="w-2 h-16 bg-amber-300/50 mx-auto"></div>
+                                <div class="w-16 h-16 bg-gradient-to-b from-amber-300 to-amber-500 rounded-t-full mx-auto -mt-2 shadow-2xl relative">
+                                    <div class="w-10 h-10 bg-amber-200 rounded-full absolute bottom-0 left-3 shadow-[0_0_50px_#fbbf24] animate-pulse"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h2 class="text-4xl sm:text-5xl font-bold mb-3 bg-gradient-to-r from-amber-200 to-white bg-clip-text text-transparent">
+                            ${mode === 'login' ? 'Tizimga kirish' : 'Ro\'yxatdan o\'tish'}
+                        </h2>
+                        
+                        <!-- Toggle buttons -->
+                        <div class="auth-toggle">
+                            <button onclick="showAuth('login')" class="${mode === 'login' ? 'active' : ''}">
+                                <i class="fa-regular fa-arrow-right-to-bracket mr-2"></i>Kirish
+                            </button>
+                            <button onclick="showAuth('register')" class="${mode === 'register' ? 'active' : ''}">
+                                <i class="fa-regular fa-user-plus mr-2"></i>Ro'yxat
+                            </button>
+                        </div>
+                        
+                        ${mode === 'login' ? loginForm : registerForm}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Handle Login
+        function handleLogin() {
+            const login = document.getElementById('auth-login')?.value.trim();
+            const password = document.getElementById('auth-password')?.value.trim();
+            
+            if (!login || !password) {
+                showNotification('Login va parolni kiriting!', 'error');
+                return;
+            }
+            
+            // Find user
+            const user = users.find(u => u.login === login && u.password === password);
+            
+            if (user) {
+                currentUser = { name: user.name, class: user.class };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                renderNav();
+                showDashboard();
+                showNotification(`Xush kelibsiz, ${user.name}!`, 'success');
+            } else {
+                showNotification('Login yoki parol noto\'g\'ri!', 'error');
+            }
+        }
+        
+        // Handle Register
+        function handleRegister() {
+            const name = document.getElementById('reg-name')?.value.trim();
+            const classVal = document.getElementById('reg-class')?.value;
+            const login = document.getElementById('reg-login')?.value.trim();
+            const password = document.getElementById('reg-password')?.value.trim();
+            
+            if (!name || !login || !password) {
+                showNotification('Barcha maydonlarni to\'ldiring!', 'error');
+                return;
+            }
+            
+            // Check if login exists
+            if (users.some(u => u.login === login)) {
+                showNotification('Bu login band! Boshqa tanlang.', 'error');
+                return;
+            }
+            
+            // Add new user
+            const newUser = {
+                name,
+                class: classVal + '-sinf',
+                login,
+                password
+            };
+            
+            users.push(newUser);
+            saveUsers();
+            
+            // Auto login
+            currentUser = { name, class: classVal + '-sinf' };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            renderNav();
+            showDashboard();
+            showNotification('Muvaffaqiyatli ro\'yxatdan o\'tdingiz!', 'success');
+        }
+        
+        // Notification
+        function showNotification(msg, type) {
+            const notif = document.createElement('div');
+            notif.className = `fixed top-24 right-5 z-50 px-6 py-4 rounded-2xl ${type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'} text-white font-medium shadow-2xl animate-bounce`;
+            notif.innerHTML = `<i class="fa-regular ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'} mr-2"></i>${msg}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+        
+        // Check if user is logged in
+        function checkAuth() {
+            if (!currentUser) {
+                showNotification('Avval tizimga kiring!', 'error');
+                showAuth('login');
+                return false;
+            }
+            return true;
+        }
+        
+        // ---------- DASHBOARD (faqat logged in users) ----------
+        function showDashboard() {
+            if (!checkAuth()) return;
+            
+            const content = document.getElementById('content');
+            let html = `
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl sm:text-6xl font-extrabold bg-gradient-to-r from-amber-200 to-sky-200 bg-clip-text text-transparent">
+                        <i class="fa-regular fa-sparkles mr-3 text-amber-300"></i>Fanlar
+                    </h1>
+                    <p class="text-xl sm:text-2xl text-white/70 mt-3">O'zingizga mos darajani tanlang</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            subjects.forEach((sub, idx) => {
+                html += `
+                    <div onclick="showLevels(${idx})" class="glass-card p-8 flex flex-col items-center cursor-pointer group">
+                        <div class="w-28 h-28 rounded-3xl bg-gradient-to-br ${sub.color} bg-opacity-20 flex items-center justify-center text-6xl mb-6 group-hover:scale-110 transition relative">
+                            <i class="${sub.icon} text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]"></i>
+                            <div class="absolute inset-0 bg-white/10 rounded-3xl blur-xl group-hover:blur-2xl transition"></div>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-4">${sub.name}</h3>
+                        <div class="flex flex-wrap gap-2 justify-center">
+                            <span class="bg-emerald-500/20 text-emerald-300 px-4 py-1.5 rounded-full text-sm border border-emerald-500/30">
+                                <i class="fa-regular fa-1 mr-1"></i>Oson
+                            </span>
+                            <span class="bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-full text-sm border border-amber-500/30">
+                                <i class="fa-regular fa-2 mr-1"></i>O'rta
+                            </span>
+                            <span class="bg-rose-500/20 text-rose-300 px-4 py-1.5 rounded-full text-sm border border-rose-500/30">
+                                <i class="fa-regular fa-3 mr-1"></i>Qiyin
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+        
+        // ---------- REYTING ----------
+        function showRating() {
+            if (!checkAuth()) return;
+            
+            const content = document.getElementById('content');
+            let html = `
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl sm:text-5xl font-bold mb-3"><i class="fa-regular fa-crown text-amber-300 mr-3"></i>Reyting</h2>
+                    <p class="text-white/70">Eng faol o'quvchilar</p>
+                </div>
+                
+                <div class="bg-white/5 rounded-3xl p-6 mb-8">
+                    <div class="flex items-center gap-4 p-4 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-2xl border border-amber-500/30">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500 flex items-center justify-center text-3xl font-bold">
+                            ${currentUser.name.charAt(0)}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xl font-bold">${currentUser.name}</p>
+                            <p class="text-white/60">${currentUser.class}</p>
+                        </div>
+                        <div class="text-3xl font-bold text-amber-300">#${Math.floor(Math.random()*5)+3}</div>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    ${ratings.map((r, i) => `
+                        <div class="rating-item glass-card p-4 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl ${i === 0 ? 'bg-amber-500' : i === 1 ? 'bg-slate-400' : i === 2 ? 'bg-amber-700' : 'bg-white/10'} flex items-center justify-center text-xl font-bold">
+                                ${i+1}
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-semibold">${r.name}</p>
+                                <p class="text-sm text-white/60">${r.class}</p>
+                            </div>
+                            <div class="text-2xl font-bold text-amber-300">${r.score}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+        
+        // ---------- DARAJALAR ----------
+        function showLevels(subjectIdx) {
+            if (!checkAuth()) return;
+            
+            currentSubjectIndex = subjectIdx;
+            const sub = subjects[subjectIdx];
+            const content = document.getElementById('content');
+            let html = `
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center gap-4 bg-white/10 px-6 py-4 rounded-3xl border border-white/20">
+                        <i class="${sub.icon} text-5xl text-amber-300"></i>
+                        <div><h2 class="text-4xl font-bold">${sub.name}</h2><p class="text-white/60">qiyinlik darajasi</p></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            `;
+            sub.levels.forEach((lvl, idx) => {
+                html += `
+                    <div onclick="startQuiz(${subjectIdx}, ${idx})" 
+                         class="level-card overflow-hidden cursor-pointer">
+                        <div class="h-2 w-full bg-gradient-to-r ${sub.color}"></div>
+                        <div class="p-8 text-center">
+                            <div class="text-7xl font-black text-slate-400/50 mb-2">${lvl.level}</div>
+                            <div class="text-3xl font-bold text-slate-800 mb-4">${lvl.name}</div>
+                            <span class="inline-block bg-emerald-100 text-emerald-800 px-5 py-2 rounded-full text-sm font-medium">
+                                <i class="fa-regular fa-list mr-1"></i>10 ta savol
+                            </span>
+                        </div>
+                        <div class="bg-white/80 py-4 text-center text-slate-700 font-medium border-t border-white/50">
+                            <i class="fa-regular fa-play mr-2"></i>TESTNI BOSHLASH
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+        
+        // ---------- TEST ----------
+        function startQuiz(subjectIdx, levelIdx) {
+            if (!checkAuth()) return;
+            
+            currentSubjectIndex = subjectIdx;
+            currentLevelIndex = levelIdx;
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswers = new Array(10).fill(null);
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            const sub = subjects[currentSubjectIndex];
+            const level = sub.levels[currentLevelIndex];
+            const q = level.questions[currentQuestionIndex];
+            
+            let html = `
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${sub.color} bg-opacity-30 flex items-center justify-center text-4xl">
+                                <i class="${sub.icon} text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold">${sub.name} · ${level.name}</h3>
+                                <p class="text-white/60"><i class="fa-regular fa-flag mr-1"></i>Savol ${currentQuestionIndex+1}/10</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 px-6 py-3 rounded-2xl border border-amber-500/30">
+                            <span class="text-3xl font-bold text-amber-300">${score}</span><span class="text-white/40">/10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="h-2 bg-white/10 rounded-full w-full mb-12">
+                        <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500" style="width: ${(currentQuestionIndex)/10*100}%"></div>
+                    </div>
+                    
+                    <p class="text-2xl sm:text-3xl font-light leading-relaxed mb-12 bg-white/5 p-6 rounded-3xl border border-white/10">
+                        <i class="fa-regular fa-circle-question mr-3 text-amber-400"></i>${q.q}
+                    </p>
+                    
+                    <div class="grid grid-cols-1 gap-4" id="options-container"></div>
+                    
+                    <div class="flex justify-between mt-12">
+                        <button onclick="prevQuestion()" ${currentQuestionIndex===0 ? 'disabled' : ''} class="px-8 py-4 rounded-2xl border border-white/20 flex items-center gap-2 transition ${currentQuestionIndex===0 ? 'opacity-30' : 'hover:bg-white/10'}">
+                            <i class="fa-regular fa-arrow-left"></i> Oldingi
+                        </button>
+                        <button onclick="nextQuestion()" id="nextBtn" class="px-10 py-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-semibold rounded-2xl flex items-center gap-3 hover:scale-105 transition-all">
+                            ${currentQuestionIndex === 9 ? 'Natijani ko\'rish' : 'Keyingi'} <i class="fa-regular fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('content').innerHTML = html;
+            
+            // Options
+            const container = document.getElementById('options-container');
+            q.options.forEach((opt, i) => {
+                const letter = String.fromCharCode(65 + i);
+                const btn = document.createElement('button');
+                btn.className = `option-btn flex items-center gap-4`;
+                btn.setAttribute('onclick', `selectAnswer(${i})`);
+                btn.id = `opt-${i}`;
+                btn.innerHTML = `<span class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center font-bold border border-white/20">${letter}</span> ${opt}`;
+                container.appendChild(btn);
+            });
+        }
+        
+        window.selectAnswer = function(idx) {
+            const q = subjects[currentSubjectIndex].levels[currentLevelIndex].questions[currentQuestionIndex];
+            selectedAnswers[currentQuestionIndex] = idx;
+            
+            document.querySelectorAll('#options-container button').forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('!border-emerald-500', 'bg-emerald-500/20');
+                } else if (i === idx && i !== q.correct) {
+                    btn.classList.add('!border-rose-500', 'bg-rose-500/20');
+                }
+            });
+            document.getElementById('nextBtn').classList.add('from-emerald-500', 'to-green-600');
+        };
+        
+        window.nextQuestion = function() {
+            if (selectedAnswers[currentQuestionIndex] === null) {
+                selectedAnswers[currentQuestionIndex] = 0;
+            }
+            const q = subjects[currentSubjectIndex].levels[currentLevelIndex].questions[currentQuestionIndex];
+            if (selectedAnswers[currentQuestionIndex] === q.correct) score++;
+            
+            if (currentQuestionIndex === 9) {
+                showResults();
+            } else {
+                currentQuestionIndex++;
+                showQuestion();
+            }
+        };
+        
+        window.prevQuestion = function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        };
+        
+        function showResults() {
+            const sub = subjects[currentSubjectIndex];
+            const level = sub.levels[currentLevelIndex];
+            const percent = Math.round(score/10*100);
+            
+            let msg = percent >= 80 ? 'Mukammal! ✨' : (percent >= 60 ? 'Yaxshi! 👍' : 'Mashq qiling 💪');
+            let emoji = percent >= 80 ? '🏆' : (percent >= 60 ? '🎯' : '📚');
+            
+            document.getElementById('content').innerHTML = `
+                <div class="max-w-lg mx-auto text-center py-8">
+                    <div class="relative w-36 h-36 mx-auto mb-8">
+                        <div class="absolute inset-0 bg-amber-400 rounded-full blur-3xl animate-pulse"></div>
+                        <div class="relative w-32 h-32 mx-auto bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl flex items-center justify-center text-6xl shadow-2xl">
+                            ${emoji}
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-7xl font-bold mb-2">${score}/10</h2>
+                    <p class="text-4xl text-amber-400 mb-3">${percent}%</p>
+                    <p class="text-2xl text-white/80 mb-10"><i class="fa-regular fa-message mr-2"></i>${msg}</p>
+                    
+                    <div class="glass-card p-6 mb-10 flex justify-between items-center">
+                        <span class="text-xl">${sub.name}</span>
+                        <span class="bg-amber-500/30 px-5 py-2 rounded-full">${level.name}</span>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="showLevels(${currentSubjectIndex})" class="flex-1 py-5 bg-white/10 border border-white/20 rounded-2xl text-lg hover:bg-white/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-layer-group"></i> Boshqa daraja
+                        </button>
+                        <button onclick="showDashboard()" class="flex-1 py-5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl text-lg font-semibold flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-grid-2"></i> Fanlar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            renderNav();
+            showAuth('login');
+            showNotification('Tizimdan chiqildi', 'success');
+        }
+        
+        // Initialize
+        loadUsers();
+        
+        // Check saved session
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            try {
+                currentUser = JSON.parse(savedUser);
+            } catch {
+                currentUser = null;
+            }
+        }
+        
+        // Start
+        window.onload = () => {
+            renderNav();
+            if (currentUser) {
+                showDashboard();
+            } else {
+                showAuth('login');
+            }
+        };
+    </script>
+</body>
+</html>
